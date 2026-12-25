@@ -86,6 +86,12 @@ claude plugin validate --strict .
 what the plugin should find. The comparison is done by eye. Copy one outside this repo, install its
 dependencies, and run the command there with `claude --plugin-dir <this repo>`.
 
+## Releasing
+
+Set the same version in `package.json` and `.claude-plugin/plugin.json`, merge, then
+`gh release create vX.Y.Z --generate-notes`. The `publish` workflow tests the tag and
+publishes it to npm.
+
 ## Licence
 
 MIT

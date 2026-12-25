@@ -1,0 +1,6 @@
+[run]
+source = scripts
+branch = True
+relative_files = True
+# The tests also start the script as a separate process.
+patch = subprocess

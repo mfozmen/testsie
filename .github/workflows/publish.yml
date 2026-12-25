@@ -1,0 +1,36 @@
+name: publish
+
+# Trusted publishing: npm trusts this workflow through OIDC, so no npm token is
+# stored here. npm can only trust a package that exists, so the owner publishes
+# the first version by hand, then runs:
+#   npm trust github testsie --file publish.yml --repo mfozmen/testsie --allow-publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install an npm that supports trusted publishing
+        run: npm install -g npm@latest --no-audit --no-fund
+      - name: Tests
+        run: python -m unittest discover tests
+      - name: Publish
+        run: npm publish --access public --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}

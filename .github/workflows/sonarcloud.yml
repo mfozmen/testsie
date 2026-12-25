@@ -1,0 +1,45 @@
+name: SonarCloud
+
+# One-time setup by the repo owner: create the project on https://sonarcloud.io
+# (organization mfozmen, key mfozmen_testsie), turn off Automatic Analysis, and
+# add the SONAR_TOKEN repository secret. Until then the scan step fails.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: sonarcloud-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sonarcloud:
+    runs-on: ubuntu-latest
+    # A pull request from a fork gets no secrets, so the scan could only fail.
+    if: >
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Sonar uses git blame to tell new code from old.
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Tests with coverage
+        run: |
+          pip install "coverage>=7.10"
+          coverage run -m unittest discover tests
+          coverage combine
+          coverage xml
+          coverage report -m
+      - uses: SonarSource/sonarqube-scan-action@v7
+        with:
+          skipSignatureVerification: false
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
