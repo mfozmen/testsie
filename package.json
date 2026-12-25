@@ -1,6 +1,6 @@
 {
   "name": "testsie",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Write tests that catch real bugs, prove them with mutation testing, and review the tests you already have. A Claude Code plugin.",
   "author": {
     "name": "Mehmet Fahri Özmen"
