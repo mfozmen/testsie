@@ -8,8 +8,9 @@ argument-hint: "[path | git range]"
 
 Scope: `$ARGUMENTS`
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` first and follow its steps. One rule changes here: the expected value comes from what the code
-**does**, not from what it should do. These tests are a safety net for a change,
+Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` first and follow its steps. Two rules change here. The expected value comes from what the code
+**does**, not from what it should do. And behaviour that looks like a bug is pinned
+too, not left out. These tests are a safety net for a change,
 not a statement that the code is right.
 
 ## Steps

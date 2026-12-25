@@ -48,8 +48,8 @@ class RealReports(Temp):
         self.assertEqual(r["score"], 37.5)
         self.assertEqual(len(r["survivors"]), 5)
         self.assertIn('src/ship.js:4 StringLiteral -> "" (survived)', r["survivors"])
-        self.assertEqual(r["idle"], ["does not throw"])
-        self.assertEqual(r["untouched"], ["OldShipping stays deleted"])
+        self.assertEqual(r["idle"], ["tests/ship.test.js > does not throw"])
+        self.assertEqual(r["untouched"], ["tests/ship.test.js > OldShipping stays deleted"])
         self.assertFalse(r["partial"])
 
     def test_pit(self):
@@ -77,7 +77,37 @@ class EdgeCases(Temp):
     def test_idle_test_covers_but_never_kills(self):
         path = self.write(stryker([mutant("Killed", killedBy=["0"], coveredBy=["0", "1"])],
                                   [("0", "a"), ("1", "b")], disableBail=True))
-        self.assertEqual(load(path)["idle"], ["b"])
+        self.assertEqual(load(path)["idle"], ["a.test.js > b"])
+
+    def test_same_name_in_two_files_stays_two_tests(self):
+        report = stryker([mutant("Killed", killedBy=["0"], coveredBy=["0", "1"])],
+                         [("0", "works")], disableBail=True)
+        report["testFiles"]["b.test.js"] = {"tests": [{"id": "1", "name": "works"}]}
+        self.assertEqual(load(self.write(report))["idle"], ["b.test.js > works"])
+
+    def test_several_killers_do_not_prove_bail_was_off(self):
+        report = stryker([mutant("Killed", killedBy=["0", "1"], coveredBy=["0", "1", "2"])])
+        del report["config"]
+        self.assertTrue(load(self.write(report))["partial"])
+
+    def test_null_config_and_test_files(self):
+        report = stryker([mutant("Killed")])
+        report["config"] = report["testFiles"] = None
+        self.assertEqual(load(self.write(report))["score"], 100)
+
+    def test_gremlins_timeouts_and_errors_are_shown_but_not_scored(self):
+        def m(status):
+            return {"line": 1, "type": "T", "status": status}
+        path = self.write({"go_module": "x", "files": [{"file_name": "a.go", "mutations": [
+            m("KILLED"), m("LIVED"), m("TIMED OUT"), m("RUN TIMED OUT"), m("ERRORED"), m("ERRORED")]}]})
+        self.assertEqual(load(path)["score"], 50)
+        self.assertIn(b"not counted: 4 (ERRORED x2, RUN TIMED OUT x1, TIMED OUT x1)",
+                      self.run_script(path).stdout)
+
+    def test_pit_run_error_and_timeout_are_detected(self):
+        path = self.write("<mutations><mutation status='RUN_ERROR'/><mutation status='TIMED_OUT'/>"
+                          "</mutations>", ".xml")
+        self.assertEqual(load(path)["score"], 100)
 
     def test_mutant_without_test_lists(self):
         r = load(self.write(stryker([mutant("Survived")])))

@@ -7,8 +7,9 @@ Usage: mutation_report.py <report>
 import json
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 
-DETECTED = {"KILLED", "TIMEOUT", "TIMEDOUT", "MEMORYERROR"}
+DETECTED = {"KILLED", "TIMEOUT", "TIMEDOUT", "MEMORYERROR", "RUNERROR"}
 MISSED = {"SURVIVED": "survived", "LIVED": "survived",
           "NOCOVERAGE": "no coverage", "NOTCOVERED": "no coverage"}
 
@@ -20,17 +21,15 @@ def stryker_place(path, m):
 
 
 def read_stryker(data):
-    names = {t["id"]: t["name"]
-             for f in data.get("testFiles", {}).values() for t in f["tests"]}
+    labels = {t["id"]: f"{path} > {t['name']}"
+              for path, f in (data.get("testFiles") or {}).items() for t in f["tests"]}
     mutants = [{"where": stryker_place(path, m),
                 "status": m["status"],
-                "ran": [names.get(i, i) for i in m.get("coveredBy") or []],
-                "killers": [names.get(i, i) for i in m.get("killedBy") or []]}
+                "ran": m.get("coveredBy") or [],
+                "killers": m.get("killedBy") or []}
                for path, f in data["files"].items() for m in f["mutants"]]
-    # Stryker.NET leaves its config out; two killers on one mutant also prove bail was off.
-    full = (data.get("config", {}).get("disableBail") is True
-            or any(len(m["killers"]) > 1 for m in mutants))
-    return mutants, list(names.values()), not full
+    # Stryker.NET leaves its config out, so its reports always count as partial.
+    return mutants, labels, (data.get("config") or {}).get("disableBail") is not True
 
 
 def read_gremlins(data):
@@ -39,7 +38,7 @@ def read_gremlins(data):
                 "ran": m.get("tests_run") or [],
                 "killers": m.get("killed_by") or []}
                for f in data["files"] for m in f["mutations"]]
-    return mutants, [], True
+    return mutants, {}, True
 
 
 def read_pit(root):
@@ -54,33 +53,39 @@ def read_pit(root):
                 "ran": tests(m, "coveringTests"),
                 "killers": tests(m, "killingTests") or tests(m, "killingTest")}
                for m in root.iter("mutation")]
-    return mutants, [], root.find("mutation/killingTests") is None
+    return mutants, {}, root.find("mutation/killingTests") is None
 
 
 def load(path):
     with open(path, encoding="utf-8-sig") as f:
         text = f.read()
     if text.lstrip().startswith("<"):
-        mutants, tests, partial = read_pit(ET.fromstring(text))
+        mutants, labels, partial = read_pit(ET.fromstring(text))
+        counted = DETECTED
     else:
         data = json.loads(text)
-        read = read_gremlins if "go_module" in data else read_stryker
-        mutants, tests, partial = read(data)
+        gremlins = "go_module" in data
+        mutants, labels, partial = (read_gremlins if gremlins else read_stryker)(data)
+        # gremlins keeps timeouts out of its own score: they may be a slow machine.
+        counted = DETECTED - {"TIMEDOUT"} if gremlins else DETECTED
 
-    detected, survivors, ran, killers = 0, [], set(), set()
+    detected, survivors, ran, killers, skipped = 0, [], set(), set(), Counter()
     for m in mutants:
         status = m["status"].upper().replace(" ", "").replace("_", "")
         ran.update(m["ran"])
         killers.update(m["killers"])
-        if status in DETECTED:
+        if status in counted:
             detected += 1
         elif status in MISSED:
             survivors.append(f"{m['where']} ({MISSED[status]})")
+        else:
+            skipped[m["status"]] += 1
     valid = detected + len(survivors)
     return {"score": 100 * detected / valid if valid else None,
             "survivors": survivors,
-            "idle": sorted(ran - killers),
-            "untouched": sorted(set(tests) - ran - killers),
+            "skipped": skipped,
+            "idle": sorted(labels.get(t, t) for t in ran - killers),
+            "untouched": sorted(labels[t] for t in labels.keys() - ran - killers),
             "partial": partial}
 
 
@@ -96,6 +101,9 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8")
     print("score: n/a (no valid mutants)" if r["score"] is None else f"score: {r['score']:.1f}%")
+    if r["skipped"]:
+        kinds = ", ".join(f"{s} x{n}" for s, n in sorted(r["skipped"].items()))
+        print(f"not counted: {sum(r['skipped'].values())} ({kinds})")
     print(f"\nsurvivors: {len(r['survivors'])}")
     for s in r["survivors"]:
         print(f"- {s}")
@@ -103,8 +111,8 @@ def main():
     for t in r["idle"]:
         print(f"- {t}")
     if r["partial"] and r["idle"]:
-        print("The run stopped at the first failing test, so this list may accuse good "
-              "tests: run each one alone before judging it.")
+        print("Unless this run kept going after the first failing test, this list may "
+              "accuse good tests: run each one alone before judging it.")
     print(f"\nnever ran mutated code (normal for tests of other files): {len(r['untouched'])}")
     for t in r["untouched"]:
         print(f"- {t}")

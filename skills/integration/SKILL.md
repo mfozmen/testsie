@@ -24,6 +24,9 @@ boundary belongs in `/testsie:unit`; say so and leave it out.
   service the repo already sets up (compose file, CI service). If there is
   neither, say what is missing and stop. Never point a test at production or at
   a shared environment.
+- On a service that was already running, create a new database or schema for the
+  tests and use only that. Never migrate, clean or alter the one the app is
+  configured to use: it may hold the developer's data.
 - Services you do not own: a fake HTTP server at the network edge, not a mock of
   your own client class. `/testsie:contract` keeps that fake honest.
 - Apply the real migrations, not a schema written for the tests.
@@ -37,5 +40,5 @@ boundary belongs in `/testsie:unit`; say so and leave it out.
 Keep them apart from unit tests the way the repo or its runner does (folder, tag
 or name), so the fast suite stays fast.
 
-Prove each test by breaking the boundary once: a wrong column, a dropped
-constraint, a renamed field.
+Prove each test by breaking the boundary once, in the copy and against the test
+database: a wrong column, a dropped constraint, a renamed field.

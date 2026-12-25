@@ -62,7 +62,7 @@ A command says so and stops when its kind of test does not fit, for example
 3. List the behaviours to test, each with the bug it would catch.
 4. Write the tests and run them.
 5. Prove each test can fail: for `unit` the mutation check does this; for the
-   others, break the behaviour once, see the test fail, restore the code.
+   others, break the behaviour once in a temporary copy and see the test fail.
 6. Report what was written, what was not, and why.
 
 If a test exposes a production bug, report it with the failing test. Do not

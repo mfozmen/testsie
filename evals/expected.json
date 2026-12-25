@@ -2,14 +2,17 @@
   "review-js": {
     "broken": [
       "LegacyCart is no longer exported",
-      "adds items to the cart",
-      "computes the discounted total",
       "allows twenty lines",
       "refuses line twenty-one",
       "gateway returns a payment id",
       "rejects a malformed email"
     ],
-    "weak": ["cart is defined", "receipt goes out after payment"],
+    "weak": [
+      "cart is defined",
+      "receipt goes out after payment",
+      "adds items to the cart",
+      "computes the discounted total"
+    ],
     "good": [
       "gives 10% off at exactly 200",
       "charges full price just below 200",

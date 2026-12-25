@@ -20,6 +20,8 @@ gremlins unleash --diff main -o gremlins.json
 
 - The kill list names the first failing test of each package only. Run a suspect
   alone: make the change by hand in a copy, then `go test -run '^TestX$'`.
+- `TIMED OUT` and `RUN TIMED OUT` are not kills. Rerun that mutant alone with
+  `--mutant <id>` before believing it.
 - gremlins mutates conditions, arithmetic and logic, not returned values, so a
   100% score is weaker here than in other languages. Mutate the returned values
   by hand.
