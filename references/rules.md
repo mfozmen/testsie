@@ -25,8 +25,11 @@ untested; it is never the reason a test exists.
    docs, types and names, not from what the code happens to do.
 5. **Write and run** the tests.
 6. **Prove each test can fail.** `unit` does this with the mutation check. In
-   every other command, break the behaviour once, see the test go red, restore
-   the code, and check `git diff` shows only test files.
+   every other command, break the behaviour once and see the test go red, in a
+   temporary copy of the project set up as in "By hand" in `mutation.md`, next to
+   this file. The user's own files, uncommitted work included, stay untouched:
+   never break code there, and never use `git checkout`, `git restore`,
+   `git stash` or `git reset` on them.
 7. **Report** what was written, what was not, and why.
 
 Ask before adding a dependency to the project. Never change production code,
@@ -56,22 +59,22 @@ that test out of the suite and put it in the report with the actual result.
 
 ## Bad tests
 
-**Broken**: cannot catch a real bug.
+**Broken**: cannot catch a real bug in what it claims to test.
 
 | Test | Tell |
 |---|---|
 | Tests history | Asserts that a deleted class, function, file or field is still gone. It guards an old commit, not a behaviour. Delete it. If it stands for a lasting rule ("nothing may depend on X"), it belongs in `/testsie:arch` |
-| No assertion | Only runs the code, so it checks at most "does not throw". Fine only when not throwing is the documented promise, as for a validator |
 | Always true | `expect(true)`, a value compared with itself, an assertion that never runs: after a return, in an uncalled callback, in an un-awaited promise, in a `catch` that may never be entered |
 | Tests the mock | The asserted value comes straight from a stub in the same test |
 | Tests the language or framework | A constant equals itself, a getter returns the field, the ORM saves |
-| Copies the formula | Expected value computed the way the code computes it |
 | Swallows failure | `try` with an empty `catch` around the assertion |
 
 **Weak**: catches some bugs, misses or invents others.
 
 | Test | Tell |
 |---|---|
+| No assertion | Only runs the code, so it checks at most "does not throw". Fine when not throwing is the documented promise, as for a validator |
+| Copies the formula | Expected value computed the way the code computes it, so a mistake in the formula is in both |
 | Change detector | Breaks when the code is refactored and the behaviour is the same: call order, private state, exact internal calls |
 | Written for coverage | Executes many lines and asserts one trivial thing about them (`not null`, `is defined`) |
 | Flaky by design | Sleep, real clock, randomness without a seed, real network, dependence on order or on another test's data |

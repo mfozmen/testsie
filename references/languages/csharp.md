@@ -22,7 +22,8 @@ dotnet stryker --disable-bail -r json -r cleartext -m "**/Cart.cs"
 - Lines: `-m "**/Cart.cs{10..100}"`, a character span rather than line numbers.
 - Changed code only: `--since:main`.
 - Report: `StrykerOutput/<timestamp>/reports/mutation-report.json`. Kill list is
-  complete with `--disable-bail`.
+  complete with `--disable-bail`. The report does not record that flag, so the
+  script always warns; ignore the warning when this run used it.
 
 ## Traps
 

@@ -34,7 +34,7 @@ dead class.
   as a step in CI.
 - **A rule that matches nothing passes and guards nothing.** ArchUnit fails on an
   empty match by default; leave that on. For every tool, prove each rule: add one
-  violation, see it fail, remove it.
+  violation in the temporary copy and see it fail.
 - Existing violations: freeze them so that only new ones fail
   (`FreezingArchRule` in ArchUnit, `--baseline` with `--ignore-known` in
   dependency-cruiser, or the tool's own list of exceptions). Never loosen the

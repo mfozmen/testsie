@@ -15,8 +15,11 @@ goes red. A mutant that survives is a bug the tests would let through.
    `python <plugin>/scripts/mutation_report.py <report>`, `<plugin>` being the
    parent of this file's folder (`python3` where `python` is missing). Do not load the raw report.
    The other tools list survivors themselves.
-5. Remove what the tool left behind (reports, `mutants/`, sandboxes) unless
-   git ignores it. Never commit it.
+5. Delete what this run created (reports, `mutants/`, sandboxes), git-ignored or
+   not, and nothing that was there before. Never commit it.
+
+Under `/testsie:review` and `/testsie:mutate` this check only reports: write no
+test, and make any config change the tool needs in a temporary copy.
 
 ## Read the survivors
 
@@ -57,7 +60,10 @@ delete it. A test that was already there: report it.
 
 1. Copy the project to a temporary directory, installed dependencies and
    uncommitted files included. Never mutate the user's working tree.
-2. Run the tests there first. They must pass.
+2. Run the tests there first. They must pass. Then break one covered line in the
+   copy and see a test go red. If none does, the copy is importing the original
+   project (an editable Python install or a workspace link): install it again
+   inside the copy.
 3. Pick changes that a tired developer could make in the scoped code: flip a
    comparison, move a boundary by one, swap `and`/`or`, return a default,
    delete a call, drop an error, swap two arguments. At least one for each

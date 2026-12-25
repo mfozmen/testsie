@@ -17,6 +17,14 @@
 <plugin>
   <groupId>org.pitest</groupId>
   <artifactId>pitest-maven</artifactId>
+  <version><!-- latest --></version>
+  <dependencies>
+    <dependency> <!-- JUnit 5 only; without it PIT cannot run the tests -->
+      <groupId>org.pitest</groupId>
+      <artifactId>pitest-junit5-plugin</artifactId>
+      <version><!-- latest --></version>
+    </dependency>
+  </dependencies>
   <configuration>
     <targetClasses><param>shop.cart.*</param></targetClasses>
     <outputFormats><param>XML</param></outputFormats>

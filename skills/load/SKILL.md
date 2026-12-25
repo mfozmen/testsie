@@ -41,4 +41,4 @@ after average passes.
   capacity plan.
 
 Run the smoke test and show its output. Leave the long runs to the user, with the
-command. Prove the threshold works by setting it impossibly low once.
+command. Prove the threshold works by setting it impossibly low once, in the copy.
