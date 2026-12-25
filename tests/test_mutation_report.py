@@ -1,0 +1,117 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "..", "scripts", "mutation_report.py")
+sys.path.insert(0, os.path.dirname(SCRIPT))
+from mutation_report import load  # noqa: E402
+
+
+def fixture(name):
+    return os.path.join(HERE, "fixtures", name)
+
+
+def stryker(mutants, tests=(), **config):
+    return {
+        "schemaVersion": "1.0",
+        "config": config,
+        "files": {"src/a.js": {"mutants": mutants}},
+        "testFiles": {"a.test.js": {"tests": [{"id": i, "name": n} for i, n in tests]}},
+    }
+
+
+def mutant(status, **extra):
+    return {"id": "1", "mutatorName": "M", "status": status,
+            "location": {"start": {"line": 3, "column": 1}}, **extra}
+
+
+class Temp(unittest.TestCase):
+    def write(self, content, suffix=".json"):
+        f = tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False, encoding="utf-8")
+        self.addCleanup(os.unlink, f.name)
+        with f:
+            f.write(content if isinstance(content, str) else json.dumps(content))
+        return f.name
+
+    def run_script(self, path, **env):
+        return subprocess.run([sys.executable, SCRIPT, path], capture_output=True,
+                              env={**os.environ, **env})
+
+
+class RealReports(Temp):
+    def test_stryker(self):
+        r = load(fixture("stryker.json"))
+        self.assertEqual(r["score"], 37.5)
+        self.assertEqual(len(r["survivors"]), 5)
+        self.assertIn('src/ship.js:4 StringLiteral -> "" (survived)', r["survivors"])
+        self.assertEqual(r["idle"], ["does not throw"])
+        self.assertEqual(r["untouched"], ["OldShipping stays deleted"])
+        self.assertFalse(r["partial"])
+
+    def test_pit(self):
+        r = load(fixture("pit.xml"))
+        self.assertEqual(r["score"], 75)
+        self.assertEqual(r["survivors"], ["shop.Ship:4 changed conditional boundary (survived)"])
+        self.assertEqual(len(r["idle"]), 1)
+        self.assertIn("[method:runs()]", r["idle"][0])
+        self.assertFalse(r["partial"])
+
+    def test_gremlins(self):
+        r = load(fixture("gremlins.json"))
+        self.assertEqual(r["score"], 100)
+        self.assertEqual(r["idle"], ["shop.TestRuns"])
+        self.assertTrue(r["partial"])
+
+
+class EdgeCases(Temp):
+    def test_bail_makes_the_kill_list_partial(self):
+        path = self.write(stryker([mutant("Killed", killedBy=["0"], coveredBy=["0", "1"])],
+                                  [("0", "a"), ("1", "b")]))
+        self.assertTrue(load(path)["partial"])
+        self.assertIn(b"run each one alone", self.run_script(path).stdout)
+
+    def test_idle_test_covers_but_never_kills(self):
+        path = self.write(stryker([mutant("Killed", killedBy=["0"], coveredBy=["0", "1"])],
+                                  [("0", "a"), ("1", "b")], disableBail=True))
+        self.assertEqual(load(path)["idle"], ["b"])
+
+    def test_mutant_without_test_lists(self):
+        r = load(self.write(stryker([mutant("Survived")])))
+        self.assertEqual(r["survivors"], ["src/a.js:3 M (survived)"])
+
+    def test_uncovered_mutant_is_a_survivor(self):
+        r = load(self.write(stryker([mutant("NoCoverage"), mutant("Killed", killedBy=["0"])])))
+        self.assertEqual(r["score"], 50)
+        self.assertEqual(r["survivors"], ["src/a.js:3 M (no coverage)"])
+
+    def test_timeout_counts_as_detected_and_compile_error_does_not_count(self):
+        r = load(self.write(stryker([mutant("Timeout"), mutant("CompileError"), mutant("Ignored")])))
+        self.assertEqual(r["score"], 100)
+
+    def test_no_valid_mutants_has_no_score(self):
+        path = self.write(stryker([mutant("Ignored")]))
+        self.assertIsNone(load(path)["score"])
+        self.assertIn(b"score: n/a", self.run_script(path).stdout)
+
+    def test_unreadable_reports_exit_2_with_one_line(self):
+        for path in ("missing.json", self.write("{"), self.write("[]"), self.write('{"a": 1}'),
+                     self.write("<a>", ".xml"), self.write("<html/>", ".xml")):
+            with self.subTest(path=path):
+                p = self.run_script(path)
+                self.assertEqual(p.returncode, 2)
+                self.assertEqual(len(p.stderr.splitlines()), 1)
+
+    def test_non_ascii_test_name_on_a_legacy_console(self):
+        path = self.write(stryker([mutant("Survived", coveredBy=["0"])],
+                                  [("0", "ücretsiz ✓")], disableBail=True))
+        p = self.run_script(path, PYTHONIOENCODING="cp1252")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("ücretsiz ✓", p.stdout.decode("utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

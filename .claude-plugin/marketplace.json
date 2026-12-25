@@ -1,0 +1,16 @@
+{
+  "name": "testsie",
+  "owner": {
+    "name": "mfozmen"
+  },
+  "metadata": {
+    "description": "testsie, installable on its own."
+  },
+  "plugins": [
+    {
+      "name": "testsie",
+      "source": "./",
+      "description": "Write tests that catch real bugs, prove them with mutation testing, and review the tests you already have."
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+ "schemaVersion": "1.0",
+ "config": {
+  "disableBail": true
+ },
+ "files": {
+  "src/ship.js": {
+   "language": "javascript",
+   "mutants": [
+    {
+     "id": "0",
+     "mutatorName": "ConditionalExpression",
+     "replacement": "true",
+     "status": "Survived",
+     "static": false,
+     "testsCompleted": 3,
+     "duration": 1.6440000000002328,
+     "coveredBy": [
+      "0",
+      "1",
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 19,
+       "line": 3
+      },
+      "start": {
+       "column": 7,
+       "line": 3
+      }
+     }
+    },
+    {
+     "id": "1",
+     "mutatorName": "ConditionalExpression",
+     "replacement": "false",
+     "statusReason": "expected 5 to be +0 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 3,
+     "duration": 6.067400000000134,
+     "killedBy": [
+      "0",
+      "1"
+     ],
+     "coveredBy": [
+      "0",
+      "1",
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 19,
+       "line": 3
+      },
+      "start": {
+       "column": 7,
+       "line": 3
+      }
+     }
+    },
+    {
+     "id": "2",
+     "mutatorName": "EqualityOperator",
+     "replacement": "total > 100",
+     "statusReason": "expected 5 to be +0 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 3,
+     "duration": 6.032800000000179,
+     "killedBy": [
+      "0",
+      "1"
+     ],
+     "coveredBy": [
+      "0",
+      "1",
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 19,
+       "line": 3
+      },
+      "start": {
+       "column": 7,
+       "line": 3
+      }
+     }
+    },
+    {
+     "id": "5",
+     "mutatorName": "ConditionalExpression",
+     "replacement": "false",
+     "status": "Survived",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 1.2895000000000891,
+     "coveredBy": [
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 26,
+       "line": 4
+      },
+      "start": {
+       "column": 10,
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "4",
+     "mutatorName": "ConditionalExpression",
+     "replacement": "true",
+     "status": "Survived",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 1.347099999999955,
+     "coveredBy": [
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 26,
+       "line": 4
+      },
+      "start": {
+       "column": 10,
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "3",
+     "mutatorName": "EqualityOperator",
+     "replacement": "total < 100",
+     "statusReason": "expected 5 to be +0 // Object.is equality",
+     "status": "Killed",
+     "static": false,
+     "testsCompleted": 3,
+     "duration": 8.053899999999999,
+     "killedBy": [
+      "0",
+      "1"
+     ],
+     "coveredBy": [
+      "0",
+      "1",
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 19,
+       "line": 3
+      },
+      "start": {
+       "column": 7,
+       "line": 3
+      }
+     }
+    },
+    {
+     "id": "6",
+     "mutatorName": "EqualityOperator",
+     "replacement": "country !== \"TR\"",
+     "status": "Survived",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 1.3614999999999782,
+     "coveredBy": [
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 26,
+       "line": 4
+      },
+      "start": {
+       "column": 10,
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "7",
+     "mutatorName": "StringLiteral",
+     "replacement": "\"\"",
+     "status": "Survived",
+     "static": false,
+     "testsCompleted": 1,
+     "duration": 1.3415999999999713,
+     "coveredBy": [
+      "2"
+     ],
+     "location": {
+      "end": {
+       "column": 26,
+       "line": 4
+      },
+      "start": {
+       "column": 22,
+       "line": 4
+      }
+     }
+    }
+   ],
+   "source": "export function shipping(total, country) {\n  if (total < 0) throw new RangeError(\"total\");\n  if (total >= 100) return 0;\n  return country === \"TR\" ? 5 : 15;\n}\n"
+  }
+ },
+ "testFiles": {
+  "tests/ship.test.js": {
+   "tests": [
+    {
+     "id": "0",
+     "name": "free from 100",
+     "location": {
+      "start": {
+       "column": 1,
+       "line": 3
+      }
+     }
+    },
+    {
+     "id": "1",
+     "name": "free from 100 again",
+     "location": {
+      "start": {
+       "column": 1,
+       "line": 4
+      }
+     }
+    },
+    {
+     "id": "2",
+     "name": "does not throw",
+     "location": {
+      "start": {
+       "column": 1,
+       "line": 5
+      }
+     }
+    },
+    {
+     "id": "3",
+     "name": "OldShipping stays deleted",
+     "location": {
+      "start": {
+       "column": 1,
+       "line": 6
+      }
+     }
+    }
+   ],
+   "source": "import { expect, test } from \"vitest\";\nimport * as mod from \"../src/ship.js\";\ntest(\"free from 100\", () => expect(mod.shipping(100, \"TR\")).toBe(0));\ntest(\"free from 100 again\", () => expect(mod.shipping(100, \"TR\")).toBe(0));\ntest(\"does not throw\", () => { mod.shipping(10, \"TR\"); });\ntest(\"OldShipping stays deleted\", () => expect(mod.OldShipping).toBeUndefined());\n"
+  }
+ }
+}

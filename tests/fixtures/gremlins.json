@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "go_module": "shop",
+ "files": [
+  {
+   "file_name": "ship.go",
+   "mutations": [
+    {
+     "id": "ship.go:Shipping:CONDITIONALS_NEGATION#1",
+     "package": "shop",
+     "function": "Shipping",
+     "type": "CONDITIONALS_NEGATION",
+     "status": "KILLED",
+     "original": "\tif total >= 100 {",
+     "mutated": "\tif total < 100 {",
+     "tests_run": [
+      "shop.TestFree",
+      "shop.TestRuns"
+     ],
+     "killed_by": [
+      "shop.TestFree"
+     ],
+     "elapsed": 2.0158819,
+     "timeout_used": 11.7689035,
+     "line": 4,
+     "column": 11,
+     "end_line": 4,
+     "end_column": 13
+    },
+    {
+     "id": "ship.go:Shipping:CONDITIONALS_BOUNDARY#1",
+     "package": "shop",
+     "function": "Shipping",
+     "type": "CONDITIONALS_BOUNDARY",
+     "status": "KILLED",
+     "original": "\tif total >= 100 {",
+     "mutated": "\tif total > 100 {",
+     "tests_run": [
+      "shop.TestFree",
+      "shop.TestRuns"
+     ],
+     "killed_by": [
+      "shop.TestFree"
+     ],
+     "elapsed": 2.0797619,
+     "timeout_used": 11.7689035,
+     "line": 4,
+     "column": 11,
+     "end_line": 4,
+     "end_column": 13
+    }
+   ]
+  }
+ ]
+}
