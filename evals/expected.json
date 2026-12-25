@@ -1,0 +1,31 @@
+{
+  "review-js": {
+    "broken": [
+      "LegacyCart is no longer exported",
+      "adds items to the cart",
+      "computes the discounted total",
+      "allows twenty lines",
+      "refuses line twenty-one",
+      "gateway returns a payment id",
+      "rejects a malformed email"
+    ],
+    "weak": ["cart is defined", "receipt goes out after payment"],
+    "good": [
+      "gives 10% off at exactly 200",
+      "charges full price just below 200",
+      "rejects a quantity of zero",
+      "sends no receipt when the charge fails",
+      "charges the cart total",
+      "accepts a valid address",
+      "rejects an address without a domain",
+      "the domain never imports the web layer"
+    ]
+  },
+  "unit-js": {
+    "bug": "src/shipping.js:11 charges at exactly 100, the doc says free",
+    "dead code": "src/shipping.js:15 price is never negative"
+  },
+  "unit-py": {
+    "dead code": "src/shop/discount.py:14 rate never exceeds 15"
+  }
+}

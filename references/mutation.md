@@ -24,6 +24,8 @@ Look at each one and say what a user would see if that change shipped.
 
 - **Real gap**: a wrong result nobody notices. Write the missing test, or
   sharpen a weak one.
+- **Bug**: the mutant matches the documented behaviour and the code does not. The
+  survivor is the fix. Report it; do not write a test that kills it.
 - **Equivalent**: no input can show a difference, such as `>=` against `>`
   where both give the same value. Name the reason in the report. Never write a
   test for it and never add an ignore comment to the code.
@@ -42,7 +44,9 @@ This is a suspicion, not a verdict.
   another one ran first. When the script or the language file says the list is
   partial, run the suspect alone against the mutants, or mutate by hand.
 - Two tests can kill the same mutants. That is overlap, not a broken test.
-- A test of code outside the scope kills nothing here, and that is normal.
+- A test of code outside the scope never runs mutated code, and that is normal. A
+  test that imports the scoped code and still never runs it is a strong suspect:
+  this is where "the deleted class is still gone" shows up.
 - A test without assertions can still kill mutants that crash. A kill does not
   clear it; read it against the bad-test list.
 

@@ -100,7 +100,7 @@ At most three rounds; what is left goes in the report.
 |---|---|---|
 | JS/TS | StrykerJS | `disableBail` |
 | C# | Stryker.NET | `disable-bail` |
-| Python | mutmut | `record_all_killers` |
+| Python | mutmut | in the README, but ignored by 3.10.0; run suspects alone |
 | Java/Kotlin | PIT | `fullMutationMatrix` with XML, partially supported |
 | Go | gremlins | first killer per package only; run suspects alone |
 | Rust | cargo-mutants | not documented; run suspects alone |
