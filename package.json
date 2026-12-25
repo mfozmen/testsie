@@ -1,0 +1,19 @@
+{
+  "name": "testsie",
+  "version": "0.1.1",
+  "description": "Write tests that catch real bugs, prove them with mutation testing, and review the tests you already have. A Claude Code plugin.",
+  "author": {
+    "name": "Mehmet Fahri Özmen"
+  },
+  "homepage": "https://github.com/mfozmen/testsie",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mfozmen/testsie.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mfozmen/testsie/issues"
+  },
+  "license": "MIT",
+  "keywords": ["testing", "unit-tests", "mutation-testing", "coverage", "claude-code"],
+  "files": [".claude-plugin", "skills", "references", "scripts/*.py"]
+}

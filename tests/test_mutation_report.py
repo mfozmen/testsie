@@ -135,6 +135,15 @@ class EdgeCases(Temp):
                 self.assertEqual(p.returncode, 2)
                 self.assertEqual(len(p.stderr.splitlines()), 1)
 
+    def test_without_a_report_it_explains_the_usage(self):
+        p = subprocess.run([sys.executable, SCRIPT], capture_output=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn(b"Usage: mutation_report.py <report>", p.stderr)
+
+    def test_a_test_that_never_ran_mutated_code_is_printed(self):
+        path = self.write(stryker([mutant("Survived")], [("0", "OldCart stays deleted")]))
+        self.assertIn(b"OldCart stays deleted", self.run_script(path).stdout)
+
     def test_non_ascii_test_name_on_a_legacy_console(self):
         path = self.write(stryker([mutant("Survived", coveredBy=["0"])],
                                   [("0", "ücretsiz ✓")], disableBail=True))

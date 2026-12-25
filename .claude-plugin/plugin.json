@@ -1,6 +1,6 @@
 {
   "name": "testsie",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Write tests that catch real bugs: unit, integration, e2e, architecture and more, each with its own command. Unit tests are proven with mutation testing, and existing tests can be reviewed.",
   "author": {
     "name": "Mehmet Fahri Özmen"
