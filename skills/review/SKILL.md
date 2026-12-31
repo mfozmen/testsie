@@ -40,6 +40,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` for the bad-test list, and the 
      uncovered one a reason: missing case, dead code (show what rules it out), or
      other level (name the command that covers it). If the coverage tool is not in the
      project, say so; do not add it.
+     The tool measures the files on disk, so the end of the range must be the commit
+     that is checked out, with no uncommitted changes in the files it touches. If not,
+     leave coverage out and say why; check nothing out yourself. Write the tool's output
+     to a temporary folder, or delete what this run created, git-ignored or not, and
+     nothing that was there before.
 8. Write `testsie-report.md` in the repo root, or beside an existing one if that is
    not from this command. Then give the user the summary and the worst findings.
 
