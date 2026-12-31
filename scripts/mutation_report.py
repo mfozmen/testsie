@@ -2,7 +2,7 @@
 """Summarise a mutation report: score, survivors, and tests that killed nothing.
 
 Reads Stryker JSON (JS and .NET), PIT XML and gremlins JSON.
-Usage: mutation_report.py <report>
+Usage: mutation_report.py < <report>
 """
 import json
 import sys
@@ -56,9 +56,7 @@ def read_pit(root):
     return mutants, {}, root.find("mutation/killingTests") is None
 
 
-def load(path):
-    with open(path, encoding="utf-8-sig") as f:
-        text = f.read()
+def load(text):
     if text.lstrip().startswith("<"):
         mutants, labels, partial = read_pit(ET.fromstring(text))
         counted = DETECTED
@@ -90,13 +88,13 @@ def load(path):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 1 or sys.stdin.isatty():
         print(__doc__, file=sys.stderr)
         return 2
     try:
-        r = load(sys.argv[1])
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, ET.ParseError) as e:
-        print(f"cannot read {sys.argv[1]}: {type(e).__name__}: {e}", file=sys.stderr)
+        r = load(sys.stdin.buffer.read().decode("utf-8-sig"))
+    except (ValueError, KeyError, TypeError, AttributeError, ET.ParseError) as e:
+        print(f"cannot read the report: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
 
     sys.stdout.reconfigure(encoding="utf-8")

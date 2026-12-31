@@ -12,7 +12,7 @@ goes red. A mutant that survives is a bug the tests would let through.
 3. Turn off bail where the table in the language file says it exists, so every
    killing test is recorded.
 4. For Stryker (JS and .NET), PIT and gremlins, read the report with
-   `python <plugin>/scripts/mutation_report.py <report>`, `<plugin>` being the
+   `python <plugin>/scripts/mutation_report.py < <report>` in Bash, `<plugin>` being the
    parent of this file's folder (`python3` where `python` is missing). Do not load the raw report.
    The other tools list survivors themselves.
 5. Delete what this run created (reports, `mutants/`, sandboxes), git-ignored or
