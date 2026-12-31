@@ -1,13 +1,14 @@
 ---
 name: review
-description: Scan the existing tests of a repo for ones that are wrong, weak or worthless and write a report, without changing any test. Use when asked to review, audit or check the quality of tests.
-argument-hint: "[path] [--mutate]"
+description: Scan the existing tests of a repo, or of one change, for ones that are wrong, weak or worthless and write a report, without changing any test. For a git range it also lists the missing cases and the coverage of the change. Use when asked to review, audit or check the quality of tests.
+argument-hint: "[path | git range] [--mutate]"
 ---
 
 # Test review
 
-Scope: `$ARGUMENTS`. With none, every test in the repo. `--mutate` adds a mutation
-run.
+Scope: `$ARGUMENTS`. With none, every test in the repo. With a git range such as
+`main..HEAD`, the tests the range touches plus the tests of the code it touches.
+`--mutate` adds a mutation run.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` for the bad-test list, and the project's language file in
 `${CLAUDE_PLUGIN_ROOT}/references/languages/` for its traps. **Change nothing** but the report file.
@@ -30,7 +31,16 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` for the bad-test list, and the 
    (`git log`). Say how far you got. Never call unread files clean.
 6. With `--mutate`, follow `${CLAUDE_PLUGIN_ROOT}/references/mutation.md` and add the gaps and the tests that
    catch nothing.
-7. Write `testsie-report.md` in the repo root, or beside an existing one if that is
+7. With a git range, also check what the tests leave out:
+   - **Missing cases.** List the behaviours of the changed code as in step 4 of
+     `rules.md`, and look for a test of each. No test: a missing case. Name the bug
+     it would let through; no such bug, no missing case.
+   - **Coverage of the change.** Measure line and branch coverage with the command in
+     the language file, and look only at lines the range added or changed. Give each
+     uncovered one a reason: missing case, dead code (show what rules it out), or
+     other level (name the command that covers it). If the coverage tool is not in the
+     project, say so; do not add it.
+8. Write `testsie-report.md` in the repo root, or beside an existing one if that is
    not from this command. Then give the user the summary and the worst findings.
 
 ## Report
@@ -52,8 +62,18 @@ Fix: delete | rewrite as ... | move to /testsie:<command>
 
 ## Weak
 ## Nit
+
+## Missing cases
+- file:line  case  the bug it would let through
+
+## Coverage of the change
+Lines X%, branches X%, of the lines the range touched.
+- file:line  missing case | dead code | other level  why
+
 ## Not reviewed
 ```
+
+The two sections about the change appear only with a git range.
 
 The same problem in many tests is one finding with a list of places. Praise and
 general advice stay out. If the tests are good, say so in one line.
