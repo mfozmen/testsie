@@ -42,9 +42,9 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md` for the bad-test list, and the 
      project, say so; do not add it.
      The tool measures the files on disk, so the end of the range must be the commit
      that is checked out, with no uncommitted changes in the files it touches. If not,
-     leave coverage out and say why; check nothing out yourself. Write the tool's output
-     to a temporary folder, or delete what this run created, git-ignored or not, and
-     nothing that was there before.
+     leave coverage out and say why; check nothing out yourself. Send the tool's output
+     to a temporary folder; if it cannot write elsewhere, run it in a temporary copy of
+     the project. A coverage folder that is already there may be the user's.
 8. Write `testsie-report.md` in the repo root, or beside an existing one if that is
    not from this command. Then give the user the summary and the worst findings.
 
@@ -72,7 +72,7 @@ Fix: delete | rewrite as ... | move to /testsie:<command>
 - file:line  case  the bug it would let through
 
 ## Coverage of the change
-Lines X%, branches X%, of the lines the range touched.
+Lines X%, branches X% (or "not measured by this tool"), of the lines the range touched.
 - file:line  missing case | dead code | other level  why
 
 ## Not reviewed

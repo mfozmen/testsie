@@ -131,6 +131,10 @@ absent code, tests of mocks, tests tied to implementation details, tests
 written for coverage, swallowed errors, disabled tests, sleeps, order or
 shared-state dependence, unreviewed large snapshots, tests at the wrong level.
 
+With a git range it reads the tests the range touches and the tests of the code it
+touches, and also reports the missing cases and the coverage of the touched lines.
+Coverage is measured only when the end of the range is checked out.
+
 The report goes to `testsie-report.md` in the repo root. Each finding has
 `file:line`, the problem, why it matters, the fix (delete, rewrite or move)
 and a severity: **broken** (cannot catch a bug), **weak**, or **nit**. It
