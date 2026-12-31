@@ -27,7 +27,7 @@ No such bug, no test.
 | `/testsie:characterize` | Pins what legacy code does today, before you change it |
 | `/testsie:load` | Load tests with pass or fail limits |
 | `/testsie:mutate` | The mutation check alone, on code and tests you already have |
-| `/testsie:review` | Scans existing tests and writes `testsie-report.md`. Changes no test |
+| `/testsie:review` | Scans existing tests and writes `testsie-report.md`. Changes no test. With a git range, also lists the missing cases and the coverage of the change |
 
 Give a path or a git range: `/testsie:unit src/cart.ts`, `/testsie:mutate main..HEAD`.
 With no argument, `review` reads every test, and the others use the code you

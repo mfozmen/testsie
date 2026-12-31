@@ -30,5 +30,14 @@
   },
   "unit-py": {
     "dead code": "src/shop/discount.py:14 rate never exceeds 15"
+  },
+  "review-range-js": {
+    "setup": "commit base/, copy change/ over it, commit, then /testsie:review HEAD~1..HEAD",
+    "weak": ["charges 2 for each day after the free ones: on day 5, times 2 and plus 2 both give 4"],
+    "missing": [
+      "src/fees.js:11 free up to and including day 3",
+      "src/fees.js:16 never more than 20"
+    ],
+    "dead code": "src/fees.js:14 fee is never negative after day 3"
   }
 }
